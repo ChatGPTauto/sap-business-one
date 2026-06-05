@@ -57,7 +57,7 @@
     margin: 6px auto 0;
   }
 
-  。brand-line {
+  .brand-line {
     font-family: var(--mono);
     font-size: 10px;
     letter-spacing: 4px;
@@ -79,7 +79,7 @@
     color: var(--accent);
   }
 
-  。subtitle {
+  .subtitle {
     font-size: 13px;
     color: var(--ink-light);
     margin-top: 10px;
@@ -93,7 +93,7 @@
     gap: 0;
   }
 
-  。section {
+  .section {
     background: rgba(255,255,255,0.55);
     border: 1px solid var(--border);
     border-radius: 2px;
@@ -102,11 +102,11 @@
     transition: box-shadow 0.2s;
   }
 
-  。section:hover {
+  .section:hover {
     box-shadow: 3px 3px 0 var(--border);
   }
 
-  。section-header {
+  .section-header {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -115,7 +115,7 @@
     padding: 12px 20px;
   }
 
-  。section-num {
+  .section-num {
     font-family: var(--mono);
     font-size: 10px;
     background: var(--accent);
@@ -126,33 +126,33 @@
     flex-shrink: 0;
   }
 
-  。section-title {
+  .section-title {
     font-family: var(--serif);
     font-size: 15px;
     font-weight: 600;
     letter-spacing: 0.3px;
   }
 
-  。section-body {
+  .section-body {
     padding: 22px 24px;
     display: flex;
     flex-direction: column;
     gap: 16px;
   }
 
-  。field-row {
+  .field-row {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 14px;
   }
 
-  。field {
+  .field {
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
 
-  。field.full { grid-column: 1 / -1; }
+  .field.full { grid-column: 1 / -1; }
 
   label {
     font-size: 12px;
@@ -172,7 +172,7 @@
 
   input[type="text"],
   input[type="email"],
-  input[输入="tel"],
+  input[type="tel"],
   select,
   textarea {
     border: 1px solid var(--border);
@@ -229,7 +229,7 @@
     user-select: none;
   }
 
-  。checkbox-item:hover {
+  .checkbox-item:hover {
     border-color: var(--accent);
     background: var(--accent-soft);
   }
@@ -265,7 +265,7 @@
     transition: all 0.15s;
   }
 
-  。radio-item:hover {
+  .radio-item:hover {
     border-color: var(--gold);
   }
 
@@ -284,7 +284,7 @@
   }
 
   /* SUBMIT */
-  。submit-wrap {
+  .submit-wrap {
     text-align: center;
     padding: 10px 0 0;
   }
@@ -669,8 +669,13 @@
 
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script>
-  function handleSubmit(e) {
+  emailjs.init('NPJ0nOuKstqCymAMB');
+
+  const btn = document.querySelector('.submit-btn');
+
+  async function handleSubmit(e) {
     e.preventDefault();
     const form = document.getElementById('mainForm');
     const data = new FormData(form);
@@ -688,7 +693,7 @@
     }
     checkboxFields.forEach(k => { if (params[k]) params[k] = params[k].join('、'); });
 
-    // Build mailto body
+    // Build email body
     const lines = [
       '=== SAP B1 客户咨询表 ===',
       '',
@@ -713,7 +718,7 @@
       `MA 状态：${params.ma_status || '—'}`,
       `缴纳服务商：${params.ma_partner || '—'}`,
       `停缴年数：${params.ma_stopped_years || '—'}`,
-      ''，
+      '',
       '【云服务器】',
       `云服务商：${params.cloud_provider || '—'}`,
       `采购方式：${params.cloud_purchase || '—'}`,
@@ -734,17 +739,30 @@
       `沟通方式：${params.contact_method || '—'}`,
     ];
 
-    const body = encodeURIComponent(lines.join('\n'));
-    const subject = encodeURIComponent(`SAP B1 咨询表 - ${params.company_name || '未填写公司名'}`);
-    const mailto = `mailto:baidush@qq.com?subject=${subject}&body=${body}`;
+    const emailParams = {
+      to_email: 'tiger.chen@coresystems.cn',
+      subject: `SAP B1 咨询表 - ${params.company_name || '未填写公司名'}`,
+      message: lines.join('\n'),
+      company_name: params.company_name || '—',
+      contact_name: params.contact_name || '—',
+      phone: params.phone || '—',
+    };
 
-    // Open mail client
-    window.location.href = mailto;
+    // Button loading state
+    btn.disabled = true;
+    btn.textContent = '发送中…';
 
-    // Show success
-    form.style.display = 'none';
-    document.getElementById('successMsg').style.display = 'block';
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    try {
+      await emailjs.send('service_jm3pa4m', 'template_bnxl3nl', emailParams);
+      form.style.display = 'none';
+      document.getElementById('successMsg').style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (err) {
+      console.error('EmailJS error:', err);
+      btn.disabled = false;
+      btn.textContent = '提交咨询表单 →';
+      alert('发送失败，请稍后重试。错误信息：' + (err.text || JSON.stringify(err)));
+    }
   }
 </script>
 </body>
